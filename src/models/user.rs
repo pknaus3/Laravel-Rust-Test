@@ -1,7 +1,9 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
+
+use crate::models::project::Project;
 
 #[model]
 #[derive(Authenticatable)]
@@ -14,6 +16,10 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+
+    #[has_many]
+    pub project: HasMany<Project>,
+
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

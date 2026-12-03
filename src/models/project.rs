@@ -1,8 +1,10 @@
 use laravel::{
+    errors::Status,
     model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model},
     str::{self, Uuid},
     time::Timestamp,
 };
+use thiserror::Error;
 
 use crate::models::{Task, User};
 
@@ -20,7 +22,7 @@ pub struct Project {
     pub deleted_at: Option<Timestamp>,
 
     #[has_many]
-    pub task: HasMany<Task>,
+    pub tasks: HasMany<Task>,
 
     #[belongs_to(foreign_key = "user_id")]
     pub user: BelongsTo<User>,
@@ -30,6 +32,13 @@ impl Project {
     pub fn is_archived(&self) -> bool {
         self.archived_at.is_some()
     }
+}
+
+#[derive(Debug, Error, Status)]
+pub enum ProjectError {
+    #[error("This project is not yet archived")]
+    #[status(409)]
+    NotArchived,
 }
 
 #[factory(Project)]

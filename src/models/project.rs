@@ -1,5 +1,5 @@
 use laravel::{
-    model::{BelongsTo, HasMany, model},
+    model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model},
     str::{self, Uuid},
     time::Timestamp,
 };
@@ -24,4 +24,17 @@ pub struct Project {
 
     #[belongs_to(foreign_key = "user_id")]
     pub user: BelongsTo<User>,
+}
+
+#[factory(Project)]
+pub struct ProjectFactory;
+
+impl ProjectFactory {
+    fn definition(fake: &mut Faker) -> impl IntoCreate<Project> {
+        create!(Project {
+            user_id: 1,
+            name: fake.name(),
+            description: fake.paragraph()
+        })
+    }
 }

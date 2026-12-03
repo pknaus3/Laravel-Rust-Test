@@ -6,7 +6,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             table.uuid("id").primary();
             table.foreign_id("user_id").references("users");
             table.string("name");
-            table.string("description").nullable();
+            table.long_text("description").nullable();
             table.timestamp("archived_at").nullable();
             table.soft_deletes();
             table.timestamps();

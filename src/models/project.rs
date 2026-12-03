@@ -26,6 +26,12 @@ pub struct Project {
     pub user: BelongsTo<User>,
 }
 
+impl Project {
+    pub fn is_archived(&self) -> bool {
+        self.archived_at.is_some()
+    }
+}
+
 #[factory(Project)]
 pub struct ProjectFactory;
 

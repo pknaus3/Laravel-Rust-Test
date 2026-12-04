@@ -6,6 +6,8 @@ pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
     route.get("/users", users::index);
     route.get("/projects", projects::index);
+
+    route.post("/projects/{project}/archive", projects_archives::store);
+    route.delete("/projects/{project}/unarchive", projects_archives::destroy);
     route.get("/projects/archived", projects_archives::index);
-    route.delete("/projects/unarchive/{project}", projects_archives::destroy);
 }

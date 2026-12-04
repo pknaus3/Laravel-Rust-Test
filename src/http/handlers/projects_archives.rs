@@ -1,5 +1,5 @@
-use crate::models::{Project, ProjectError};
-use laravel::{prelude::*, time::Timestamp};
+use crate::models::Project;
+use laravel::prelude::*;
 
 pub async fn index() -> laravel::Result<Json<Vec<Project>>> {
     let archived_projects = Project::query()
@@ -10,12 +10,14 @@ pub async fn index() -> laravel::Result<Json<Vec<Project>>> {
     Ok(Json(archived_projects))
 }
 
-pub async fn destroy(mut project: Project) -> laravel::Result<Json<Project>> {
-    if !project.is_archived() {
-        return Err(ProjectError::NotArchived.into());
-    }
+pub async fn store(mut project: Project) -> laravel::Result<Json<Project>> {
+    project.archive().await?;
 
-    project.update().archived_at(None::<Timestamp>).await?;
+    Ok(Json(project))
+}
+
+pub async fn destroy(mut project: Project) -> laravel::Result<Json<Project>> {
+    project.unarchive().await?;
 
     Ok(Json(project))
 }

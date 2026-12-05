@@ -43,7 +43,7 @@ impl Project {
 
     pub async fn unarchive(&mut self) -> laravel::Result<()> {
         if !self.is_archived() {
-            return Err(ProjectError::NotArchived.into())
+            return Err(ProjectError::NotArchived.into());
         }
 
         self.update().archived_at(None::<Timestamp>).await

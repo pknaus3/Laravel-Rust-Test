@@ -1,7 +1,7 @@
 use laravel::db::seeder;
 use laravel::model::create;
 
-use crate::models::{Project, User};
+use crate::models::{Task, User};
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
@@ -13,7 +13,9 @@ pub async fn database() -> laravel::Result<()> {
     })
     .await?;
 
-    Project::factory().count(10).create().await?;
+    // Project::factory().count(10).create().await?;
+
+    Task::factory().count(10).create().await?;
 
     Ok(())
 }

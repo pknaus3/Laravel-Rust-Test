@@ -1,8 +1,5 @@
 use laravel::{
-    Enum,
-    model::{BelongsTo, model},
-    str::{self},
-    time::Timestamp,
+    Enum, model::{BelongsTo, Faker, IntoCreate, create, factory, model}, str::{self}, time::{Timestamp, ToSpan},
 };
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -59,14 +56,21 @@ pub enum TaskPriority {
     High,
 }
 
-// #[factory(Task)]
-// pub struct TaskFactory;
-//
-// impl TaskFactory {
-//     fn definition(fake: &mut Faker) -> impl IntoCreate<Task> {
-//         create!(Task {
-//             title: fake.name(),
-//             status: fake.
-//         })
-//     }
-// }
+#[factory(Task)]
+pub struct TaskFactory;
+
+impl TaskFactory {
+    fn definition(fake: &mut Faker) -> impl IntoCreate<Task> {
+        create!(Task {
+            project: Project::factory(),
+            title: fake.sentence(),
+            status: *fake.pick(&[TaskStatus::Todo, TaskStatus::InProgress]),
+            priority: *fake.pick(&[TaskPriority::Low, TaskPriority::Normal, TaskPriority::High]),
+            due_at: fake.boolean(70).then(|| fake.future(14.days())),
+        })
+    }
+
+    pub fn completed(self) -> Self {
+        self.state(|task, _| task.status(TaskStatus::Done).completed_at(laravel::now()))
+    }
+}
